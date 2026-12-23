@@ -63,7 +63,7 @@ h2{font-size:clamp(1.8rem,4.5vw,2.8rem);margin:6px 0 10px}.sub{color:var(--mute)
 .sk{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--line),transparent,var(--line));background-size:200%;animation:sh 1.4s linear infinite}
 .empty{text-align:center;padding:30px;color:var(--mute);border:2px dashed var(--line);border-radius:20px}
 .empty i{font-size:2rem;display:block;animation:bob 2.5s infinite;font-style:normal}
-input,textarea,select{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:5px 0}.ar{margin-bottom:12px}.ar2{display:grid;grid-template-columns:30px 120px 1fr;gap:8px;align-items:center}
+input,textarea,select{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:5px 0}.ar{margin-bottom:12px}.ar2{display:grid;grid-template-columns:28px 48px 105px 1fr;gap:8px;align-items:center}.ph{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--g);margin-bottom:12px;box-shadow:0 0 0 4px var(--line);animation:bob 3.5s ease-in-out infinite}.th2{width:48px;height:48px;border-radius:50%;background:var(--line);display:grid;place-items:center;overflow:hidden}.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
 footer{position:relative;z-index:1;text-align:center;padding:50px 5vw 70px;color:var(--mute);border-top:1px solid var(--line)}
 #toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:99px;z-index:90;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}#toast.on{transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:14px;z-index:95;pointer-events:none;animation:cf 1.4s ease-out forwards}
@@ -144,25 +144,6 @@ footer{position:relative;z-index:1;text-align:center;padding:50px 5vw 70px;color
 </footer>
 <div id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script>
-const firebaseConfig = {
-apiKey: "AIzaSyCehIP0ZmdbrkJhaRRF5RrShu_etegr5mQ",
-  authDomain: "class8fantasticwebsite.firebaseapp.com",
-  projectId: "class8fantasticwebsite",
-  storageBucket: "class8fantasticwebsite.firebasestorage.app",
-  messagingSenderId: "543769076098",
-  appId: "1:543769076098:web:94b5e2e49b58a0d41b2f9b",
-  measurementId: "G-8YTD38HZHB"
-};
-firebase.initializeApp(firebaseConfig);
-const fbAuth = firebase.auth();
-const fbDB = firebase.firestore();
-const fbStorage = firebase.storage();
-</script>
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},root=document.documentElement;
@@ -175,101 +156,50 @@ function applyTheme(){if(modes[mi]==='system')root.removeAttribute('data-theme')
 applyTheme();
 $('#th').onclick=function(){mi=(mi+1)%3;applyTheme();try{localStorage.setItem('th8f',modes[mi])}catch(e){}toast('Tema: '+['Ikuti sistem','Terang','Gelap'][mi])};
 /* data + admin */
-var LS='d8f',PS='p8f',ok=false,at='pos',aday=0,sf='all',cloudReady=false;
-function def(){return{pos:[['Ketua Kelas','👑'],['Wakil Ketua','🤝'],['Sekretaris','📝'],['Bendahara','💰'],['Seksi Akademik','📚'],['Seksi Kebersihan','🧹'],['Seksi Keamanan','🛡️'],['Seksi Dokumentasi','📸'],['Seksi Kegiatan','🎉'],['Seksi Kesehatan','💊'],['Seksi Perlengkapan','🧰']].map(p=>({t:p[0],ic:p[1],n:'',d:''})),stu:Array.from({length:32},(_,i)=>({g:i<15?'L':'P',name:''})),sch:[[],[],[],[],[]],ann:[],gal:[]}}
+var LS='d8f',PS='p8f',ok=false,at='pos',aday=0,sf='all';
+function def(){return{pos:[['Ketua Kelas','👑'],['Wakil Ketua','🤝'],['Sekretaris','📝'],['Bendahara','💰'],['Seksi Akademik','📚'],['Seksi Kebersihan','🧹'],['Seksi Keamanan','🛡️'],['Seksi Dokumentasi','📸'],['Seksi Kegiatan','🎉'],['Seksi Kesehatan','💊'],['Seksi Perlengkapan','🧰']].map(p=>({t:p[0],ic:p[1],n:'',d:''})),stu:Array.from({length:32},(_,i)=>({g:i<15?'L':'P',name:''})),sch:[[],[],[],[],[]],ann:[]}}
 var DB;try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!DB||!DB.pos||!DB.stu||DB.stu.length!==32)DB=def();
-if(!Array.isArray(DB.gal))DB.gal=[];
-function put(){
- try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}
- if(!cloudReady){toast('Data tersimpan sementara di perangkat');return Promise.resolve()}
- return fbDB.collection('classData').doc('8f').set(DB).then(()=>toast('Data tersimpan & tersinkron ke Firebase ✅')).catch(e=>{toast('Gagal menyimpan cloud: '+e.message);console.error(e)})
-}
-function loadCloud(){
- fbDB.collection('classData').doc('8f').get().then(doc=>{
-  if(doc.exists){DB=doc.data();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
-  else if(fbAuth.currentUser){return fbDB.collection('classData').doc('8f').set(DB)}
-  cloudReady=true;pub();
- }).catch(e=>{console.error(e);toast('Firebase belum bisa dibaca. Cek Firestore Rules.');cloudReady=false;pub()})
-}
-fbAuth.onAuthStateChanged(user=>{ok=!!user;if(user){loadCloud();if($('#p-admin').classList.contains('on'))adm()}else{cloudReady=false;if($('#p-admin').classList.contains('on'))adm()}});
+function put(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('Gagal menyimpan di browser')}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
-function pub(){renderPos();stu();sch();renderAnn();renderGal()}
-function renderGal(){
- var g=$('#gal');
- g.innerHTML=DB.gal.length?DB.gal.map((x,i)=>`<article class='card' style='padding:12px;overflow:hidden'>
- <img src='${esc(x.url)}' alt='${esc(x.title)}' loading='lazy' style='width:100%;height:220px;object-fit:cover;border-radius:14px'>
- <h3 style='margin:12px 4px 4px'>${esc(x.title)}</h3><small>${esc(x.caption||'')}</small>
- </article>`).join(''):`<div class='empty' style='grid-column:1/-1'><i>📷</i>Galeri masih kosong.<br><small>Foto akan tampil setelah diunggah admin.</small></div>`;
-}
-function renderPos(){$('#pos').innerHTML=DB.pos.map((p,i)=>`<div class='card t' style='animation:pop .5s ${i*60}ms both'><div class='ic'>${esc(p.ic)}</div><b>${esc(p.t)}</b><br><small>${esc(p.n||'Nama belum diisi')}</small><br><small>${esc(p.d||'Deskripsi tugas diisi admin.')}</small></div>`).join('')}
-function stu(f){if(f)sf=f;var h='';DB.stu.forEach((x,i)=>{if(sf!=='all'&&x.g!==sf)return;h+=`<div class='card t' style='animation:pop .5s ${(i%12)*50}ms both'><div class='av'>${x.g==='L'?'👦':'👧'}</div><b>${esc(x.name||'Nama Siswa '+(i+1))}</b><br><small>No. ${i+1} · ${x.g==='L'?'Laki-laki':'Perempuan'}</small></div>`});$('#stu').innerHTML=h}
+function safe(u){return typeof u==='string'&&u.indexOf('data:image/jpeg;base64,')===0?u:''}
+function applyBg(){var hh=document.querySelector('.hero'),u=safe(DB.bg);hh.style.backgroundImage=u?`linear-gradient(135deg,rgba(30,64,175,.78),rgba(37,99,235,.55)),url(${u})`:'';hh.style.backgroundSize='cover';hh.style.backgroundPosition='center'}
+function shrink(f,s,sq){return new Promise((res,no)=>{if(!/^image\//.test(f.type))return no();var r=new FileReader();r.onerror=no;r.onload=()=>{var g=new Image();g.onerror=no;g.onload=()=>{var w=g.width,h=g.height,c=document.createElement('canvas'),x=c.getContext('2d');if(sq){var m=Math.min(w,h);c.width=c.height=s;x.drawImage(g,(w-m)/2,(h-m)/2,m,m,0,0,s,s)}else{var k=Math.min(1,s/w);c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(g,0,0,c.width,c.height)}res(c.toDataURL('image/jpeg',.8))};g.src=r.result};r.readAsDataURL(f)})}
+function pub(){applyBg();renderPos();stu();sch();renderAnn()}
+function renderPos(){$('#pos').innerHTML=DB.pos.map((p,i)=>`<div class='card t' style='animation:pop .5s ${i*60}ms both${/^ketua kelas$/i.test(p.t.trim())?';border-color:var(--g);box-shadow:0 0 0 2px var(--g),var(--sh)':''}'>${safe(p.img)?`<img class='ph' src='${safe(p.img)}' alt='Foto ${esc(p.n||p.t)}'>`:`<div class='ic'>${esc(p.ic)}</div>`}<b>${esc(p.t)}</b><br><small>${esc(p.n||'Nama belum diisi')}</small><br><small>${esc(p.d||'Deskripsi tugas diisi admin.')}</small></div>`).join('')}
+function stu(f){if(f)sf=f;var h='';DB.stu.forEach((x,i)=>{if(sf!=='all'&&x.g!==sf)return;h+=`<div class='card t' style='animation:pop .5s ${(i%12)*50}ms both'><div class='av'>${safe(x.img)?`<img src='${safe(x.img)}' alt='Foto ${esc(x.name||'siswa '+(i+1))}'>`:(x.g==='L'?'👦':'👧')}</div><b>${esc(x.name||'Nama Siswa '+(i+1))}</b><br><small>No. ${i+1} · ${x.g==='L'?'Laki-laki':'Perempuan'}</small></div>`});$('#stu').innerHTML=h}
 function sch(){$('#days').innerHTML=D.map((d,i)=>`<button class='tab${i===cur?' on':''}' data-d='${i}'>${d}${i===today-1?' · Hari ini':''}</button>`).join('');var r=DB.sch[cur]||[];$('#sch').innerHTML=r.length?r.map((x,i)=>`<div class='row' style='animation-delay:${i*100}ms'><span><b>${esc(x.m||'Mata pelajaran')}</b><br><small>${esc(x.g||'Guru belum diisi')}</small></span><small>${esc(x.j)}</small></div>`).join(''):`<div class='empty'><i>🗓️</i>Belum ada jadwal untuk hari ini.</div>`;document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cur=+b.dataset.d;sch()})}
 function renderAnn(){$('#ann').innerHTML=DB.ann.length?DB.ann.map((a,i)=>`<div class='card' style='margin-bottom:14px;animation:pop .5s ${i*80}ms both'><b>📌 ${esc(a.t)}</b><br><small>${esc(a.d)}</small><p>${esc(a.b)}</p></div>`).join(''):`<div class='empty'><i>📢</i>Belum ada pengumuman.<br><small>Pengumuman dari admin akan muncul di sini.</small></div>`}
 function sha(s){s='8f:'+s;if(window.crypto&&crypto.subtle)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(b=>Array.from(new Uint8Array(b)).map(x=>('0'+x.toString(16)).slice(-2)).join(''));var h=5381;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return Promise.resolve('f'+h)}
 function two(b,f){if(b.dataset.c){f();return}b.dataset.c=1;var t=b.textContent;b.textContent='Yakin? Klik lagi';setTimeout(()=>{b.dataset.c='';b.textContent=t},3000)}
 function col(){document.querySelectorAll('#adm [data-k]').forEach(e=>{var i=+e.dataset.i,k=e.dataset.k;if(at==='pos')DB.pos[i][k]=e.value;else if(at==='stu')DB.stu[i][k]=e.value;else if(at==='sch'&&DB.sch[aday][i])DB.sch[aday][i][k]=e.value})}
-function adm(){var el=$('#adm'),user=fbAuth.currentUser;
+function adm(){var el=$('#adm'),has=null;try{has=localStorage.getItem(PS)}catch(e){}
 var q=s=>el.querySelector(s),btn='class="cta" style="width:100%;margin-top:10px;animation:none"';
-if(!user){el.innerHTML=`<div class='card' style='max-width:420px;margin:auto'><h3>🔐 Login admin 8F</h3><p class='sub'>Masuk menggunakan akun admin Firebase yang sudah dibuat oleh pengelola.</p><input id='aemail' type='email' placeholder='Email admin'><input id='apass' type='password' placeholder='Password Firebase'><button ${btn} id='ab'>Masuk</button><small style='display:block;margin-top:12px'>Akun admin dibuat lewat Firebase Console → Authentication → Users.</small></div>`;
-var go=()=>{var email=q('#aemail').value.trim(),pass=q('#apass').value;if(!email||!pass)return toast('Isi email dan password');q('#ab').disabled=true;fbAuth.signInWithEmailAndPassword(email,pass).then(()=>{ok=true;toast('Login admin berhasil 🔐');adm();loadCloud()}).catch(e=>{q('#ab').disabled=false;toast(e.code==='auth/invalid-credential'?'Email atau password salah':e.message)})};q('#ab').onclick=go;q('#apass').onkeydown=e=>{if(e.key==='Enter')go()};return}
-var T=[['pos','👑 Pengurus'],['stu','🧑‍🎓 Siswa'],['sch','🗓️ Jadwal'],['ann','📢 Pengumuman'],['gal','📷 Galeri'],['set','⚙️ Pengaturan']];
+if(!has){el.innerHTML=`<div class='card' style='max-width:420px;margin:auto'><h3>🔐 Buat password admin</h3><p class='sub'>Password disimpan terenkripsi hanya di browser ini.</p><input id='a1' type='password' placeholder='Password, min. 6 karakter'><input id='a2' type='password' placeholder='Ulangi password'><button ${btn} id='ab'>Simpan password</button></div>`;q('#ab').onclick=()=>{var a=q('#a1').value;if(a.length<6)return toast('Minimal 6 karakter');if(a!==q('#a2').value)return toast('Password tidak sama');sha(a).then(h=>{try{localStorage.setItem(PS,h)}catch(e){}ok=true;toast('Password dibuat ✅');adm()})};return}
+if(!ok){el.innerHTML=`<div class='card' style='max-width:420px;margin:auto'><h3>🔐 Login admin</h3><input id='a1' type='password' placeholder='Password admin'><button ${btn} id='ab'>Masuk</button></div>`;var go=()=>sha(q('#a1').value).then(h=>{if(h===has){ok=true;toast('Selamat datang, admin 👋');adm()}else toast('Password salah ❌')});q('#ab').onclick=go;q('#a1').onkeydown=e=>{if(e.key==='Enter')go()};return}
+var T=[['pos','👑 Pengurus'],['stu','🧑‍🎓 Siswa'],['sch','🗓️ Jadwal'],['ann','📢 Pengumuman'],['set','⚙️ Pengaturan']];
 var h='<div class="tabs">'+T.map(t=>`<button class='tab${t[0]===at?' on':''}' data-at='${t[0]}'>${t[1]}</button>`).join('')+'<button class="tab" id="lo">🚪 Keluar</button></div>';
 var sv=`<button ${btn} id='sv'>💾 Simpan</button>`;
-if(at==='pos')h+=DB.pos.map((p,i)=>`<div class='card ar'><b>${i+1}.</b><input data-k='t' data-i='${i}' value='${esc(p.t)}' placeholder='Jabatan'><input data-k='n' data-i='${i}' value='${esc(p.n)}' placeholder='Nama pengurus'><input data-k='d' data-i='${i}' value='${esc(p.d)}' placeholder='Deskripsi tugas'></div>`).join('')+sv;
-if(at==='stu')h+=`<div class='card' style='max-height:60vh;overflow:auto'>`+DB.stu.map((x,i)=>`<div class='ar2'><b>${i+1}</b><select data-k='g' data-i='${i}'><option value='L'${x.g==='L'?' selected':''}>Laki-laki</option><option value='P'${x.g==='P'?' selected':''}>Perempuan</option></select><input data-k='name' data-i='${i}' value='${esc(x.name)}' placeholder='Nama lengkap'></div>`).join('')+'</div>'+sv;
+if(at==='pos')h+=DB.pos.map((p,i)=>`<div class='card ar'><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><label class='th2' style='cursor:pointer;width:64px;height:64px;font-size:1.4rem'>${safe(p.img)?`<img src='${safe(p.img)}' alt='' style='width:100%;height:100%;object-fit:cover'>`:'📷'}<input type='file' accept='image/*' data-ph='${i}' hidden></label><small>${i+1}. Klik lingkaran untuk ${p.img?'ganti':'unggah'} foto</small>${p.img?`<button class='tab' data-rp='${i}'>Hapus foto</button>`:''}</div><input data-k='t' data-i='${i}' value='${esc(p.t)}' placeholder='Jabatan'><input data-k='n' data-i='${i}' value='${esc(p.n)}' placeholder='Nama pengurus'><input data-k='d' data-i='${i}' value='${esc(p.d)}' placeholder='Deskripsi tugas'></div>`).join('')+sv;
+if(at==='stu')h+=`<div class='card' style='max-height:60vh;overflow:auto'>`+DB.stu.map((x,i)=>`<div class='ar2'><b>${i+1}</b><label class='th2' style='cursor:pointer' title='Unggah foto'>${safe(x.img)?`<img src='${safe(x.img)}' alt='' style='width:100%;height:100%;object-fit:cover'>`:'📷'}<input type='file' accept='image/*' data-ps='${i}' hidden></label><select data-k='g' data-i='${i}'><option value='L'${x.g==='L'?' selected':''}>Laki-laki</option><option value='P'${x.g==='P'?' selected':''}>Perempuan</option></select><input data-k='name' data-i='${i}' value='${esc(x.name)}' placeholder='Nama lengkap'></div>`).join('')+'</div>'+sv;
 if(at==='sch')h+='<div class="tabs">'+D.map((d,i)=>`<button class='tab${i===aday?' on':''}' data-ad='${i}'>${d}</button>`).join('')+'</div>'+DB.sch[aday].map((x,i)=>`<div class='card ar'><input data-k='m' data-i='${i}' value='${esc(x.m)}' placeholder='Mata pelajaran'><input data-k='g' data-i='${i}' value='${esc(x.g)}' placeholder='Nama guru'><input data-k='j' data-i='${i}' value='${esc(x.j)}' placeholder='Jam pelajaran'><button class='tab' data-del='${i}'>🗑️ Hapus</button></div>`).join('')+`<button class='tab' id='ad'>➕ Tambah pelajaran</button>`+sv;
 if(at==='ann')h+=`<div class='card ar'><input id='nt' placeholder='Judul pengumuman'><textarea id='nb' rows='3' placeholder='Isi pengumuman'></textarea><button ${btn} id='na'>📢 Tambah pengumuman</button></div>`+DB.ann.map((a,i)=>`<div class='card ar'><b>${esc(a.t)}</b><br><small>${esc(a.d)}</small><br><button class='tab' data-da='${i}'>🗑️ Hapus</button></div>`).join('');
-if(at==='gal')h+=`<div class='card ar'>
- <h3>📷 Tambah foto ke galeri</h3>
- <p class='sub'>Pilih foto dari laptop/HP. Foto akan diunggah ke Firebase Storage dan otomatis muncul di galeri website.</p>
- <input id='gt' placeholder='Judul foto / kegiatan'>
- <textarea id='gc' rows='2' placeholder='Keterangan singkat (opsional)'></textarea>
- <label style='display:block;margin:10px 0 4px'>Pilih foto (JPG, PNG, WEBP)</label>
- <input id='gf' type='file' accept='image/jpeg,image/png,image/webp'>
- <button ${btn} id='gu'>⬆️ Upload foto</button>
- <p id='gstatus' style='margin-top:10px;color:var(--mute)'></p>
- </div>`+DB.gal.map((x,i)=>`<div class='card ar' style='display:flex;gap:12px;align-items:center'>
- <img src='${esc(x.url)}' alt='' style='width:90px;height:70px;object-fit:cover;border-radius:10px'>
- <div style='flex:1'><b>${esc(x.title)}</b><br><small>${esc(x.caption||'')}</small></div>
- <button class='tab' data-dg='${i}'>🗑️ Hapus</button></div>`).join('');
-if(at==='set')h+=`<div class='card ar'><h3>Ganti password</h3><input id='np' type='password' placeholder='Password baru, min. 6 karakter'><button ${btn} id='cp'>Ganti password</button></div><div class='card ar'><h3>Reset semua data</h3><p class='sub'>Mengembalikan semua isi ke placeholder.</p><button class='tab' id='rs'>♻️ Reset data</button></div>`;
+if(at==='set')h+=`<div class='card ar'><h3>Foto kelas</h3><p class='sub'>Dipakai sebagai latar beranda.</p>${safe(DB.bg)?`<img src='${safe(DB.bg)}' alt='' style='width:100%;max-height:160px;object-fit:cover;border-radius:14px'>`:''}<label class='tab' style='cursor:pointer;display:inline-block;margin-top:8px'>📷 Unggah foto kelas<input type='file' accept='image/*' data-pb hidden></label>${DB.bg?`<button class='tab' id='rb'>Hapus foto</button>`:''}</div><div class='card ar'><h3>Ganti password</h3><input id='np' type='password' placeholder='Password baru, min. 6 karakter'><button ${btn} id='cp'>Ganti password</button></div><div class='card ar'><h3>Reset semua data</h3><p class='sub'>Mengembalikan semua isi ke placeholder.</p><button class='tab' id='rs'>♻️ Reset data</button></div>`;
 el.innerHTML=h;
 el.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{at=b.dataset.at;adm()});
-q('#lo').onclick=()=>fbAuth.signOut().then(()=>{ok=false;adm();toast('Berhasil keluar')});
-if(q('#sv'))q('#sv').onclick=()=>{col();put().then(()=>pub())};
+q('#lo').onclick=()=>{ok=false;adm()};
+if(q('#sv'))q('#sv').onclick=()=>{col();put();pub();toast('Tersimpan ✅')};
 el.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{col();aday=+b.dataset.ad;adm()});
-if(q('#ad'))q('#ad').onclick=()=>{col();DB.sch[aday].push({m:'',g:'',j:''});put().then(()=>adm())};
-el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>two(b,()=>{col();DB.sch[aday].splice(+b.dataset.del,1);put().then(()=>{pub();adm()});toast('Dihapus 🗑️')}));
-if(q('#na'))q('#na').onclick=()=>{var t=q('#nt').value.trim();if(!t)return toast('Judul wajib diisi');DB.ann.unshift({t:t,b:q('#nb').value.trim(),d:new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})});put().then(()=>{renderAnn();adm()});toast('Pengumuman ditambahkan 📢')};
-el.querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>two(b,()=>{DB.ann.splice(+b.dataset.da,1);put().then(()=>{renderAnn();adm()});toast('Dihapus 🗑️')}));
-if(q('#gu'))q('#gu').onclick=async()=>{
- var title=q('#gt').value.trim(),caption=q('#gc').value.trim(),file=q('#gf').files[0],status=q('#gstatus'),upload=q('#gu');
- if(!title)return toast('Judul foto wajib diisi');
- if(!file)return toast('Pilih foto dulu');
- if(!/^image\\/(jpeg|png|webp)$/.test(file.type))return toast('Format foto harus JPG, PNG, atau WEBP');
- if(file.size>8*1024*1024)return toast('Ukuran foto maksimal 8 MB');
- upload.disabled=true;status.textContent='Mengunggah foto... jangan tutup halaman.';
- try{
-  var safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  var path='galeri8f/'+Date.now()+'_'+safeName;
-  var ref=fbStorage.ref().child(path);
-  await ref.put(file);
-  var url=await ref.getDownloadURL();
-  DB.gal.unshift({title:title,caption:caption,url:url,path:path,createdAt:Date.now()});
-  await put();
-  renderGal();adm();toast('Foto berhasil ditambahkan 📷');
- }catch(e){console.error(e);status.textContent='Upload gagal: '+e.message;toast('Upload gagal. Cek Firebase Storage Rules.')}
- finally{if(q('#gu'))q('#gu').disabled=false}
-};
-el.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>two(b,async()=>{
- var item=DB.gal[+b.dataset.dg];
- try{if(item&&item.path)await fbStorage.ref().child(item.path).delete()}catch(e){console.warn('File Storage mungkin sudah terhapus:',e)}
- DB.gal.splice(+b.dataset.dg,1);
- put().then(()=>{renderGal();adm()});toast('Foto dihapus 🗑️')
-}));
-
-if(q('#rs'))q('#rs').onclick=()=>two(q('#rs'),()=>{DB=def();put().then(()=>{pub();adm()});toast('Data direset ♻️')})}
+if(q('#ad'))q('#ad').onclick=()=>{col();DB.sch[aday].push({m:'',g:'',j:''});put();adm()};
+el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>two(b,()=>{col();DB.sch[aday].splice(+b.dataset.del,1);put();pub();adm();toast('Dihapus 🗑️')}));
+if(q('#na'))q('#na').onclick=()=>{var t=q('#nt').value.trim();if(!t)return toast('Judul wajib diisi');DB.ann.unshift({t:t,b:q('#nb').value.trim(),d:new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'long',year:'numeric'})});put();renderAnn();adm();toast('Pengumuman ditambahkan 📢')};
+el.querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>two(b,()=>{DB.ann.splice(+b.dataset.da,1);put();renderAnn();adm();toast('Dihapus 🗑️')}));
+el.querySelectorAll('[data-ph],[data-ps]').forEach(f=>f.onchange=()=>{var isP=f.dataset.ph!==undefined,i=+(isP?f.dataset.ph:f.dataset.ps),file=f.files[0];if(!file)return;col();shrink(file,320,1).then(u=>{(isP?DB.pos:DB.stu)[i].img=u;put();pub();adm();toast('Foto tersimpan 📷')}).catch(()=>toast('File harus berupa gambar'))});
+el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{col();delete DB.pos[+b.dataset.rp].img;put();pub();adm();toast('Foto dihapus')});
+el.querySelectorAll('[data-pb]').forEach(f=>f.onchange=()=>{var file=f.files[0];if(!file)return;shrink(file,1280,0).then(u=>{DB.bg=u;put();pub();adm();toast('Foto kelas tersimpan 📷')}).catch(()=>toast('File harus berupa gambar'))});
+if(q('#rb'))q('#rb').onclick=()=>{delete DB.bg;put();pub();adm();toast('Foto dihapus')};
+if(q('#cp'))q('#cp').onclick=()=>{var v=q('#np').value;if(v.length<6)return toast('Minimal 6 karakter');sha(v).then(h=>{try{localStorage.setItem(PS,h)}catch(e){}q('#np').value='';toast('Password diganti ✅')})};
+if(q('#rs'))q('#rs').onclick=()=>two(q('#rs'),()=>{DB=def();put();pub();adm();toast('Data direset ♻️')})}
 /* clock */
 function tick(){var d=new Date(),f=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d),h=0,s='';
 f.forEach(function(p){if(p.type==='hour')h=+p.value%24});
@@ -300,7 +230,9 @@ var rows=[1,2,3].map(function(k,i){return '<div class="row" style="animation-del
 $('#sch').innerHTML=rows+'<small style="color:var(--mute)">Contoh tampilan. Jadwal asli diisi admin dan disimpan di Firebase.</small>';
 document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){cur=+b.dataset.d;sch()}})}
 sch();
-/* Gallery is rendered from Firebase/DB by renderGal() */
+/* gallery skeleton -> empty */
+$('#gal').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+setTimeout(function(){$('#gal').innerHTML='<div class="empty" style="grid-column:1/-1"><i>📷</i>Galeri masih kosong.<br><small>Foto dan video akan tampil setelah diunggah admin.</small></div>'},2200);
 /* reveal + counters */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');var n=e.target.querySelector('[data-n]');if(n&&!n._d){n._d=1;var t=+n.dataset.n,c=0,st=setInterval(function(){c++;n.textContent=c;if(c>=t)clearInterval(st)},40)}io.unobserve(e.target)}})},{threshold:.15});
 document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
